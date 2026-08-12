@@ -29,6 +29,17 @@ export const PumpFuelService = {
     return data;
   },
 
+  async addFuelsToPump(values: PumpFuelInsert[]): Promise<PumpFuel[]> {
+    const { data, error } = await supabase
+      .from("pump_fuels")
+      .insert(values)
+      .select();
+
+    if (error) throw error;
+
+    return data;
+  },
+
   async updatePumpFuel(id: string, values: PumpFuelUpdate): Promise<PumpFuel> {
     const { data, error } = await supabase
       .from("pump_fuels")

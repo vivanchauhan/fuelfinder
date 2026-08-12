@@ -31,6 +31,19 @@ export const PumpAmenityService = {
     return data;
   },
 
+  async addAmenitiesToPump(
+    values: PumpAmenityInsert[],
+  ): Promise<PumpAmenity[]> {
+    const { data, error } = await supabase
+      .from("pump_services")
+      .insert(values)
+      .select();
+
+    if (error) throw error;
+
+    return data;
+  },
+
   async updatePumpAmenity(
     id: string,
     values: PumpAmenityUpdate,

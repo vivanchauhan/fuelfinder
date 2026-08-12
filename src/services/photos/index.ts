@@ -44,12 +44,18 @@ export const PhotosService = {
   /**
    * Upload image to Supabase Storage
    */
-  async uploadFile(path: string, file: File): Promise<string> {
+  async uploadFile(
+    path: string,
+    file: File,
+    onComplete?: () => void,
+  ): Promise<string> {
     const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
       upsert: true,
     });
 
     if (error) throw error;
+
+    onComplete?.();
 
     return path;
   },
@@ -63,6 +69,17 @@ export const PhotosService = {
       .insert(values)
       .select()
       .single();
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  async createPhotos(values: PhotoInsert[]): Promise<Photo[]> {
+    const { data, error } = await supabase
+      .from("photos")
+      .insert(values)
+      .select();
 
     if (error) throw error;
 

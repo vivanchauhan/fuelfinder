@@ -4,6 +4,12 @@ import type { Database } from "@/lib/supabase/database";
 type CompanyAvailableFuel =
   Database["public"]["Tables"]["company_available_fuels"]["Row"];
 
+export type CompanyAvailableFuelWithRelations = CompanyAvailableFuel & {
+  fuel_type: Database["public"]["Tables"]["fuel_types"]["Row"] & {
+    fuel_category: Database["public"]["Tables"]["fuel_categories"]["Row"];
+  };
+};
+
 type CompanyAvailableFuelInsert =
   Database["public"]["Tables"]["company_available_fuels"]["Insert"];
 
@@ -13,10 +19,18 @@ type CompanyAvailableFuelUpdate =
 export const CompanyAvailableFuelService = {
   async getCompanyAvailableFuels(
     companyId: string,
-  ): Promise<CompanyAvailableFuel[]> {
+  ): Promise<CompanyAvailableFuelWithRelations[]> {
     const { data, error } = await supabase
       .from("company_available_fuels")
-      .select("*")
+      .select(
+        `
+  *,
+  fuel_type:fuel_types(
+    *,
+    fuel_category:fuel_categories(*)
+  )
+`,
+      )
       .eq("company_id", companyId)
       .eq("is_active", true);
 
@@ -27,10 +41,18 @@ export const CompanyAvailableFuelService = {
 
   async getFeaturedCompanyFuels(
     companyId: string,
-  ): Promise<CompanyAvailableFuel[]> {
+  ): Promise<CompanyAvailableFuelWithRelations[]> {
     const { data, error } = await supabase
       .from("company_available_fuels")
-      .select("*")
+      .select(
+        `
+  *,
+  fuel_type:fuel_types(
+    *,
+    fuel_category:fuel_categories(*)
+  )
+`,
+      )
       .eq("company_id", companyId)
       .eq("is_active", true)
       .eq("is_featured", true);
@@ -80,10 +102,18 @@ export const CompanyAvailableFuelService = {
   },
   async getCompanyAvailableFuelById(
     id: string,
-  ): Promise<CompanyAvailableFuel | null> {
+  ): Promise<CompanyAvailableFuelWithRelations | null> {
     const { data, error } = await supabase
       .from("company_available_fuels")
-      .select("*")
+      .select(
+        `
+      *,
+      fuel_type:fuel_types(
+        *,
+        fuel_category:fuel_categories(*)
+      )
+    `,
+      )
       .eq("id", id)
       .maybeSingle();
 
