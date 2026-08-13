@@ -9,5 +9,7 @@ export const pumpKeys = {
 
   detail: (id: string) => [...pumpKeys.details(), id] as const,
 
+  fullDetails: (id: string) => [...pumpKeys.all, "full-detail", id] as const,
+
   slug: (slug: string) => [...pumpKeys.all, "slug", slug] as const,
 };

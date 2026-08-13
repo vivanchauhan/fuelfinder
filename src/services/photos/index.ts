@@ -17,7 +17,7 @@ export const PhotosService = {
       .from("photos")
       .select("*")
       .eq("pump_id", pumpId)
-      .eq("approved", true)
+      // .eq("approved", true) delete this after testing, we want to show all photos for now
       .order("created_at", { ascending: false });
 
     if (error) throw error;

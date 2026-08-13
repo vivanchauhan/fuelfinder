@@ -7,7 +7,7 @@ import { pumpKeys } from "./query-keys";
 export function useExplorePumps() {
   return useQuery({
     queryKey: pumpKeys.explore(),
-    queryFn: PumpService.getExplorePumps,
+    queryFn: PumpService.getExplorePumpCards,
   });
 }
 
@@ -32,5 +32,12 @@ export function useMyPumps(userId: string) {
     queryKey: pumpKeys.mine(userId),
     queryFn: () => PumpService.getMyPumps(userId),
     enabled: Boolean(userId),
+  });
+}
+export function usePumpDetails(id: string) {
+  return useQuery({
+    queryKey: pumpKeys.detail(id),
+    queryFn: () => PumpService.getDetails(id),
+    enabled: Boolean(id),
   });
 }
