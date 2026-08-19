@@ -41,3 +41,19 @@ export function usePumpDetails(id: string) {
     enabled: Boolean(id),
   });
 }
+
+export function useAdminPumps() {
+  return useQuery({
+    queryKey: [...pumpKeys.all, "admin"],
+    queryFn: PumpService.getAllForAdmin,
+  });
+}
+
+export function useAdminPumpsByStatus(
+  status: "pending" | "approved" | "rejected",
+) {
+  return useQuery({
+    queryKey: pumpKeys.adminStatus(status),
+    queryFn: () => PumpService.getByStatus(status),
+  });
+}

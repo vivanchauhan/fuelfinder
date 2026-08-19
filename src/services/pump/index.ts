@@ -18,7 +18,37 @@ export const PumpService = {
       .from("pumps")
       .select("*")
       .eq("is_active", true)
-      .eq("status", "approved")
+      .eq("status", "verified")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    return data;
+  },
+  /**
+   * Used by Super Admin
+   */
+  async getAllForAdmin(): Promise<Pump[]> {
+    const { data, error } = await supabase
+      .from("pumps")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  /**
+   * Used by Super Admin verification panel
+   */
+  async getByStatus(
+    status: Database["public"]["Tables"]["pumps"]["Row"]["status"],
+  ): Promise<Pump[]> {
+    const { data, error } = await supabase
+      .from("pumps")
+      .select("*")
+      .eq("status", status)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
@@ -36,7 +66,7 @@ export const PumpService = {
       .from("pumps")
       .select("*")
       .eq("is_active", true)
-      // .eq("status", "approved") enables unverified pumps to be shown in Explore for testing purposes
+      .eq("status", "verified") //enables unverified pumps to be shown in Explore for testing purposes
       .order("created_at", { ascending: false });
 
     if (pumpsError) throw pumpsError;
@@ -191,7 +221,7 @@ export const PumpService = {
           fuels: fuelsByPumpId.get(pump.id) ?? [],
           services: servicesByPumpId.get(pump.id) ?? [],
 
-          isVerified: pump.status === "approved",
+          isVerified: pump.status === "verified",
         },
       ];
     });
@@ -425,7 +455,7 @@ export const PumpService = {
       fuels,
       services: pumpServicesList,
 
-      isVerified: pump.status === "approved",
+      isVerified: pump.status === "verified",
     };
   },
 };
