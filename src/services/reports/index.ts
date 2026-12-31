@@ -90,4 +90,96 @@ export const ReportsService = {
 
     if (error) throw error;
   },
+  /**
+   * Get all reports for admin.
+   *
+   * Includes:
+   * - Reported pump
+   * - User who created the report
+   * - User/admin who resolved the report
+   */
+  async getAdminReports() {
+    const { data, error } = await supabase
+      .from("reports")
+      .select(
+        `
+      *,
+      pump:pumps!reports_pump_id_fkey (
+        id,
+        name,
+        address,
+        status
+      ),
+      reporter:users!reports_reported_by_fkey (
+        id,
+        display_name,
+        username,
+        email
+      ),
+      resolver:users!reports_resolved_by_fkey (
+        id,
+        display_name,
+        username,
+        email
+      )
+    `,
+      )
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  /**
+   * Get a single report with full admin details.
+   */
+  async getAdminReportById(id: string) {
+    const { data, error } = await supabase
+      .from("reports")
+      .select(
+        `
+      *,
+      pump:pumps!reports_pump_id_fkey (
+        id,
+        name,
+        address,
+        status,
+        latitude,
+        longitude
+      ),
+      reporter:users!reports_reported_by_fkey (
+        id,
+        display_name,
+        username,
+        email
+      ),
+      resolver:users!reports_resolved_by_fkey (
+        id,
+        display_name,
+        username,
+        email
+      )
+    `,
+      )
+      .eq("id", id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    return data;
+  },
+  /**
+   * Get all reports
+   */
+  async getReports(): Promise<Report[]> {
+    const { data, error } = await supabase
+      .from("reports")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    return data;
+  },
 };

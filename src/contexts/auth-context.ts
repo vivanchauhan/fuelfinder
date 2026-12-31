@@ -5,6 +5,7 @@ export interface AppUser {
   id: string;
   email: string;
   display_name: string | null;
+  bio?: string | null;
   avatar_url: string | null;
   role: string;
   reputation: number;

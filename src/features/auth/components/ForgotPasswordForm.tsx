@@ -62,7 +62,7 @@ export default function ForgotPasswordForm() {
     return (
       <div className="space-y-6 text-center">
         <p className="text-sm text-muted-foreground">
-          We've sent you a password reset email.
+          We&apos;ve sent you a password reset email.
         </p>
 
         <Link href="/login">

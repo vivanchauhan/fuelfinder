@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase/browser";
 import type { Database } from "@/lib/supabase/database";
 
 type FuelPrice = Database["public"]["Tables"]["fuel_prices"]["Row"];
+type FuelPriceInsert = Database["public"]["Tables"]["fuel_prices"]["Insert"];
 
 export const FuelPriceService = {
   /**
@@ -17,6 +18,17 @@ export const FuelPriceService = {
       .select("*")
       .eq("company_id", companyId)
       .eq("state_id", stateId)
+      .order("effective_from", { ascending: false });
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  async getAllForAdmin(): Promise<FuelPrice[]> {
+    const { data, error } = await supabase
+      .from("fuel_prices")
+      .select("*")
       .order("effective_from", { ascending: false });
 
     if (error) throw error;
@@ -48,6 +60,18 @@ export const FuelPriceService = {
   /**
    * Admin only
    */
+  async createFuelPrice(values: FuelPriceInsert): Promise<FuelPrice> {
+    const { data, error } = await supabase
+      .from("fuel_prices")
+      .insert(values)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return data;
+  },
+
   async updateFuelPrice(
     id: string,
     values: Database["public"]["Tables"]["fuel_prices"]["Update"],
@@ -63,6 +87,16 @@ export const FuelPriceService = {
 
     return data;
   },
+
+  async deleteFuelPrice(id: string): Promise<void> {
+    const { error } = await supabase
+      .from("fuel_prices")
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+  },
+
   async getFuelPriceById(id: string): Promise<FuelPrice | null> {
     const { data, error } = await supabase
       .from("fuel_prices")

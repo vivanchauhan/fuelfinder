@@ -30,24 +30,12 @@ export function PumpGallery({
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   /*
-   * Keep the selected photo valid if the photo data changes.
-   */
-  useEffect(() => {
-    if (!photos?.length) {
-      setActiveIndex(0);
-      return;
-    }
-
-    if (activeIndex >= photos.length) {
-      setActiveIndex(photos.length - 1);
-    }
-  }, [photos, activeIndex]);
-
-  /*
    * Keyboard navigation for fullscreen viewer.
    */
   useEffect(() => {
     if (!lightboxOpen || !photos?.length) return;
+
+    const photoCount = photos.length;
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -57,13 +45,13 @@ export function PumpGallery({
 
       if (event.key === "ArrowLeft") {
         setActiveIndex((current) =>
-          current === 0 ? photos.length - 1 : current - 1,
+          current === 0 ? photoCount - 1 : current - 1,
         );
       }
 
       if (event.key === "ArrowRight") {
         setActiveIndex((current) =>
-          current === photos.length - 1 ? 0 : current + 1,
+          current === photoCount - 1 ? 0 : current + 1,
         );
       }
     }
@@ -120,7 +108,9 @@ export function PumpGallery({
     );
   }
 
-  const activePhoto = photos[activeIndex];
+  const safeActiveIndex = Math.min(activeIndex, photos.length - 1);
+
+  const activePhoto = photos[safeActiveIndex];
 
   const activePhotoUrl = PhotosService.getPhotoUrl(activePhoto.storage_path);
 
@@ -151,9 +141,9 @@ export function PumpGallery({
             >
               <Image
                 src={activePhotoUrl}
-                alt={`${pumpName} photo ${activeIndex + 1}`}
+                alt={`${pumpName} photo ${safeActiveIndex + 1}`}
                 fill
-                priority={activeIndex === 0}
+                priority={safeActiveIndex === 0}
                 className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 sizes="(max-width: 1024px) 100vw, 65vw"
               />
@@ -170,7 +160,7 @@ export function PumpGallery({
             {/* Photo counter */}
             {photos.length > 1 && (
               <div className="pointer-events-none absolute bottom-4 right-4 z-10 rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
-                {activeIndex + 1} / {photos.length}
+                {safeActiveIndex + 1} / {photos.length}
               </div>
             )}
 
@@ -206,7 +196,7 @@ export function PumpGallery({
             {photos.map((photo, index) => {
               const photoUrl = PhotosService.getPhotoUrl(photo.storage_path);
 
-              const isActive = index === activeIndex;
+              const isActive = index === safeActiveIndex;
 
               return (
                 <button
@@ -296,7 +286,7 @@ export function PumpGallery({
 
           {/* Counter */}
           <div className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-4 py-2 text-sm font-medium text-white">
-            {activeIndex + 1} / {photos.length}
+            {safeActiveIndex + 1} / {photos.length}
           </div>
         </div>
       )}

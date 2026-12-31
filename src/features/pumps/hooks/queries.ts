@@ -50,7 +50,7 @@ export function useAdminPumps() {
 }
 
 export function useAdminPumpsByStatus(
-  status: "pending" | "approved" | "rejected",
+  status: "pending" | "verified" | "hidden",
 ) {
   return useQuery({
     queryKey: pumpKeys.adminStatus(status),

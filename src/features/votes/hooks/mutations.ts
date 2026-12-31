@@ -8,7 +8,7 @@ export function useVoteForFuel() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: FuelAvailabilityVotesService.vote,
+    mutationFn: FuelAvailabilityVotesService.createVote,
 
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -65,7 +65,7 @@ export function useRemoveUserVote() {
       pumpId: string;
       fuelTypeId: string;
     }) =>
-      FuelAvailabilityVotesService.removeUserVote(userId, pumpId, fuelTypeId),
+      FuelAvailabilityVotesService.removeVoteByUser(userId, pumpId, fuelTypeId),
 
     onSuccess: () => {
       queryClient.invalidateQueries({

@@ -1,27 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { FuelService } from "@/services";
+import { FuelTypeService } from "@/services";
 
 import { fuelTypeKeys } from "./query-keys";
 
 export function useFuelTypes() {
   return useQuery({
     queryKey: fuelTypeKeys.lists(),
-    queryFn: FuelService.getFuelTypes,
+    queryFn: FuelTypeService.getFuelTypes,
   });
 }
 
 export function usePremiumFuelTypes() {
   return useQuery({
     queryKey: fuelTypeKeys.premium(),
-    queryFn: FuelService.getPremiumFuelTypes,
+    queryFn: FuelTypeService.getPremiumFuelTypes,
   });
 }
 
 export function useFuelType(id: string) {
   return useQuery({
     queryKey: fuelTypeKeys.detail(id),
-    queryFn: () => FuelService.getFuelTypeById(id),
+    queryFn: () => FuelTypeService.getFuelTypeById(id),
     enabled: Boolean(id),
   });
 }
@@ -29,7 +29,7 @@ export function useFuelType(id: string) {
 export function useFuelTypeBySlug(slug: string) {
   return useQuery({
     queryKey: fuelTypeKeys.slug(slug),
-    queryFn: () => FuelService.getFuelTypeBySlug(slug),
+    queryFn: () => FuelTypeService.getFuelTypeBySlug(slug),
     enabled: Boolean(slug),
   });
 }

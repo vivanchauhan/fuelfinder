@@ -5,6 +5,7 @@ import type {
   PumpDetailsData,
   PumpDetailsFuel,
   PumpDetailsService,
+  PumpDetailsAvailableFuel,
 } from "@/types/pump-details";
 
 type Pump = Database["public"]["Tables"]["pumps"]["Row"];
@@ -25,6 +26,7 @@ export const PumpService = {
 
     return data;
   },
+
   /**
    * Used by Super Admin
    */
@@ -58,7 +60,6 @@ export const PumpService = {
 
   /**
    * Used on the Explore page.
-   *
    * Returns all data required by PumpCard in batched queries.
    */
   async getExplorePumpCards(): Promise<PumpDiscoveryData[]> {
@@ -66,7 +67,7 @@ export const PumpService = {
       .from("pumps")
       .select("*")
       .eq("is_active", true)
-      .eq("status", "verified") //enables unverified pumps to be shown in Explore for testing purposes
+      .eq("status", "verified")
       .order("created_at", { ascending: false });
 
     if (pumpsError) throw pumpsError;
@@ -77,9 +78,21 @@ export const PumpService = {
 
     const pumpIds = pumps.map((pump) => pump.id);
 
-    const companyIds = [...new Set(pumps.map((pump) => pump.company_id))];
+    const companyIds = [
+      ...new Set(
+        pumps
+          .map((pump) => pump.company_id)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
 
-    const cityIds = [...new Set(pumps.map((pump) => pump.city_id))];
+    const cityIds = [
+      ...new Set(
+        pumps
+          .map((pump) => pump.city_id)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
 
     const [
       { data: companies, error: companiesError },
@@ -193,6 +206,10 @@ export const PumpService = {
     }
 
     return pumps.flatMap((pump) => {
+      if (!pump.company_id || !pump.city_id) {
+        return [];
+      }
+
       const company = companiesById.get(pump.company_id);
       const city = citiesById.get(pump.city_id);
 
@@ -206,6 +223,9 @@ export const PumpService = {
           name: pump.name,
           address: pump.address,
           coverPhoto: pump.cover_photo_url ?? undefined,
+          latitude: pump.latitude,
+          longitude: pump.longitude,
+          mapsUrl: pump.maps_url,
 
           company: {
             id: company.id,
@@ -235,7 +255,7 @@ export const PumpService = {
       .from("pumps")
       .select("*")
       .eq("slug", slug)
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
 
@@ -301,6 +321,10 @@ export const PumpService = {
 
     if (error) throw error;
   },
+
+  /**
+   * Get single pump by ID
+   */
   async getById(id: string): Promise<Pump | null> {
     const { data, error } = await supabase
       .from("pumps")
@@ -317,7 +341,7 @@ export const PumpService = {
    * Used on /pumps/[id]
    *
    * Returns the pump together with all related information
-   * required by the public details page.
+   * required by the public details page and admin panel.
    */
   async getDetails(id: string): Promise<PumpDetailsData | null> {
     const { data: pump, error: pumpError } = await supabase
@@ -332,51 +356,74 @@ export const PumpService = {
       return null;
     }
 
+    /*
+     * Fetch direct pump relations.
+     */
     const [
       { data: company, error: companyError },
       { data: city, error: cityError },
       { data: pumpFuels, error: pumpFuelsError },
       { data: pumpServices, error: pumpServicesError },
+      { data: photos, error: photosError },
     ] = await Promise.all([
-      supabase
-        .from("companies")
-        .select("id, name, logo_url")
-        .eq("id", pump.company_id)
-        .maybeSingle(),
+      pump.company_id
+        ? supabase
+            .from("companies")
+            .select("id, name, logo_url")
+            .eq("id", pump.company_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
 
-      supabase
-        .from("cities")
-        .select("id, name")
-        .eq("id", pump.city_id)
-        .maybeSingle(),
+      pump.city_id
+        ? supabase
+            .from("cities")
+            .select("id, name")
+            .eq("id", pump.city_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
 
       supabase
         .from("pump_fuels")
-        .select("pump_id, fuel_type_id")
+        .select("id, pump_id, fuel_type_id")
         .eq("pump_id", pump.id),
 
       supabase
         .from("pump_services")
-        .select("pump_id, service_id")
+        .select("id, pump_id, service_id")
         .eq("pump_id", pump.id),
+
+      supabase
+        .from("photos")
+        .select("*")
+        .eq("pump_id", pump.id)
+        .order("created_at", { ascending: false }),
     ]);
 
     if (companyError) throw companyError;
     if (cityError) throw cityError;
     if (pumpFuelsError) throw pumpFuelsError;
     if (pumpServicesError) throw pumpServicesError;
+    if (photosError) throw photosError;
 
+    /*
+     * Get all fuel and service IDs attached to the pump.
+     */
     const fuelTypeIds = [
-      ...new Set(pumpFuels.map((pumpFuel) => pumpFuel.fuel_type_id)),
+      ...new Set(pumpFuels.map((item) => item.fuel_type_id)),
     ];
 
     const serviceIds = [
-      ...new Set(pumpServices.map((pumpService) => pumpService.service_id)),
+      ...new Set(pumpServices.map((item) => item.service_id)),
     ];
 
+    /*
+     * Fetch related fuel types, services,
+     * and fuels available for the company.
+     */
     const [
       { data: fuelTypes, error: fuelTypesError },
       { data: services, error: servicesError },
+      { data: companyAvailableFuels, error: companyAvailableFuelsError },
     ] = await Promise.all([
       fuelTypeIds.length > 0
         ? supabase
@@ -391,19 +438,52 @@ export const PumpService = {
             .select("id, name, slug, icon")
             .in("id", serviceIds)
         : Promise.resolve({ data: [], error: null }),
+
+      pump.company_id
+        ? supabase
+            .from("company_available_fuels")
+            .select("fuel_type_id")
+            .eq("company_id", pump.company_id)
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
     if (fuelTypesError) throw fuelTypesError;
     if (servicesError) throw servicesError;
+    if (companyAvailableFuelsError) {
+      throw companyAvailableFuelsError;
+    }
 
-    const fuelTypesById = new Map(
-      fuelTypes.map((fuelType) => [fuelType.id, fuelType]),
-    );
+    /*
+     * Fetch the actual fuel details allowed by the company.
+     */
+    const availableFuelTypeIds = [
+      ...new Set(companyAvailableFuels.map((item) => item.fuel_type_id)),
+    ];
+
+    const { data: availableFuelTypes, error: availableFuelTypesError } =
+      availableFuelTypeIds.length > 0
+        ? await supabase
+            .from("fuel_types")
+            .select("id, name, slug, badge_color")
+            .in("id", availableFuelTypeIds)
+        : { data: [], error: null };
+
+    if (availableFuelTypesError) {
+      throw availableFuelTypesError;
+    }
+
+    /*
+     * Create lookup maps.
+     */
+    const fuelTypesById = new Map(fuelTypes.map((fuel) => [fuel.id, fuel]));
 
     const servicesById = new Map(
       services.map((service) => [service.id, service]),
     );
 
+    /*
+     * Fuels currently assigned to the pump.
+     */
     const fuels: PumpDetailsFuel[] = [];
 
     for (const pumpFuel of pumpFuels) {
@@ -413,12 +493,16 @@ export const PumpService = {
 
       fuels.push({
         id: fuel.id,
+        pumpFuelId: pumpFuel.id,
         name: fuel.name,
         slug: fuel.slug,
         badgeColor: fuel.badge_color ?? undefined,
       });
     }
 
+    /*
+     * Services currently assigned to the pump.
+     */
     const pumpServicesList: PumpDetailsService[] = [];
 
     for (const pumpService of pumpServices) {
@@ -428,12 +512,28 @@ export const PumpService = {
 
       pumpServicesList.push({
         id: service.id,
+        pumpServiceId: pumpService.id,
         name: service.name,
         slug: service.slug,
         icon: service.icon ?? undefined,
       });
     }
 
+    /*
+     * Fuels allowed for this pump's company.
+     */
+    const availableFuels: PumpDetailsAvailableFuel[] = availableFuelTypes.map(
+      (fuel) => ({
+        id: fuel.id,
+        name: fuel.name,
+        slug: fuel.slug,
+        badgeColor: fuel.badge_color ?? undefined,
+      }),
+    );
+
+    /*
+     * Final response.
+     */
     return {
       pump,
 
@@ -453,7 +553,12 @@ export const PumpService = {
         : null,
 
       fuels,
+
+      availableFuels,
+
       services: pumpServicesList,
+
+      photos,
 
       isVerified: pump.status === "verified",
     };

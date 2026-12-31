@@ -56,7 +56,8 @@ export default function AuthProvider({ children }: Props) {
           await loadProfile(session.user.id);
         }
       } catch (error) {
-        toast.error("Failed to load user session:", error);
+        console.error("Failed to load user session:", error);
+        toast.error("Failed to load user session");
       } finally {
         if (mounted) {
           setLoading(false);

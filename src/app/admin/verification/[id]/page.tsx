@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { use } from "react";
+import { use, useState } from "react";
 
 import {
   ArrowLeft,
@@ -9,16 +10,21 @@ import {
   Clock3,
   Fuel,
   MapPin,
+  Pencil,
   Phone,
   ShieldCheck,
   XCircle,
 } from "lucide-react";
 
-import Image from "next/image";
+import {
+  AdminPumpEditForm,
+  AdminPumpPhotoManager,
+  VerificationActions,
+} from "@/features/admin";
+
+import { useAdminPumpDetails } from "@/features/admin/hooks/queries";
 
 import { PumpGallery } from "@/features/pumps/components";
-import { useAdminPumpDetails } from "@/features/admin/hooks/queries";
-import { VerificationActions } from "@/features/admin";
 
 interface AdminPumpReviewPageProps {
   params: Promise<{
@@ -30,6 +36,8 @@ export default function AdminPumpReviewPage({
   params,
 }: AdminPumpReviewPageProps) {
   const { id } = use(params);
+
+  const [isEditing, setIsEditing] = useState(false);
 
   const { data, isLoading, error } = useAdminPumpDetails(id);
 
@@ -69,7 +77,7 @@ export default function AdminPumpReviewPage({
     );
   }
 
-  const { pump, company, city, fuels, services } = data;
+  const { pump, company, city, fuels, services, photos } = data;
 
   const isPending = pump.status === "pending";
   const isVerified = pump.status === "verified";
@@ -97,17 +105,40 @@ export default function AdminPumpReviewPage({
             </div>
 
             <p className="mt-2 text-sm text-muted-foreground">
-              Review this station submission before making a decision.
+              {isEditing
+                ? "Edit and correct the station information."
+                : "Review this station submission before making a decision."}
             </p>
           </div>
 
-          {/* Actions */}
-          {isPending && <VerificationActions pumpId={id} />}
+          {/* Header actions */}
+          {!isEditing && (
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+              >
+                <Pencil className="h-4 w-4" />
+                Edit details
+              </button>
+
+              {isPending && <VerificationActions pumpId={id} />}
+            </div>
+          )}
         </div>
 
-        {/* Main content */}
-        <div className="mt-8 max-w-5xl space-y-8">
-          <div className="space-y-8">
+        {/* Edit mode */}
+        {isEditing ? (
+          <div className="mt-8">
+            <AdminPumpEditForm
+              data={data}
+              onCancel={() => setIsEditing(false)}
+              onSaved={() => setIsEditing(false)}
+            />
+          </div>
+        ) : (
+          <div className="mt-8 space-y-8">
             {/* Photos */}
             <section>
               <h2 className="mb-4 text-xl font-semibold">Photos</h2>
@@ -118,6 +149,9 @@ export default function AdminPumpReviewPage({
                 isVerified={isVerified}
               />
             </section>
+
+            {/* Admin Photo Management */}
+            <AdminPumpPhotoManager pumpId={pump.id} photos={photos} />
 
             {/* Basic information */}
             <section className="rounded-xl border bg-background p-5">
@@ -137,6 +171,8 @@ export default function AdminPumpReviewPage({
                 <InfoRow label="Phone" value={pump.phone ?? "—"} />
 
                 <InfoRow label="Description" value={pump.description ?? "—"} />
+
+                <InfoRow label="Google Maps URL" value={pump.maps_url ?? "—"} />
               </div>
             </section>
 
@@ -189,127 +225,157 @@ export default function AdminPumpReviewPage({
                 </p>
               )}
             </section>
-          </div>
 
-          {/* Company */}
-          {company && (
+            {/* Company */}
+            {company && (
+              <section className="rounded-xl border bg-background p-5">
+                <h2 className="mb-4 font-semibold">Fuel company</h2>
+
+                <div className="flex items-center gap-3">
+                  {company.logoUrl ? (
+                    <div className="relative h-12 w-12 overflow-hidden rounded-lg border">
+                      <Image
+                        src={company.logoUrl}
+                        alt={company.name}
+                        fill
+                        className="object-contain p-1"
+                        sizes="48px"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted">
+                      <Fuel className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="font-medium">{company.name}</p>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Location */}
             <section className="rounded-xl border bg-background p-5">
-              <h2 className="mb-4 font-semibold">Fuel company</h2>
+              <h2 className="mb-4 font-semibold">Location</h2>
 
-              <div className="flex items-center gap-3">
-                {company.logoUrl ? (
-                  <div className="relative h-12 w-12 overflow-hidden rounded-lg border">
-                    <Image
-                      src={company.logoUrl}
-                      alt={company.name}
-                      fill
-                      className="object-contain p-1"
-                      sizes="48px"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted">
-                    <Fuel className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                )}
+              <div className="flex gap-3">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
 
                 <div>
-                  <p className="font-medium">{company.name}</p>
+                  <p className="text-sm">{pump.address}</p>
+
+                  {city && (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {city.name}
+                    </p>
+                  )}
+
+                  {pump.postal_code && (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {pump.postal_code}
+                    </p>
+                  )}
+
+                  <div className="mt-3 grid gap-1 text-sm">
+                    <p>
+                      <span className="text-muted-foreground">Latitude:</span>{" "}
+                      {pump.latitude ?? "—"}
+                    </p>
+
+                    <p>
+                      <span className="text-muted-foreground">Longitude:</span>{" "}
+                      {pump.longitude ?? "—"}
+                    </p>
+                  </div>
                 </div>
               </div>
             </section>
-          )}
 
-          {/* Location */}
-          <section className="rounded-xl border bg-background p-5">
-            <h2 className="mb-4 font-semibold">Location</h2>
+            {/* Contact */}
+            {pump.phone && (
+              <section className="rounded-xl border bg-background p-5">
+                <h2 className="mb-4 font-semibold">Contact</h2>
 
-            <div className="flex gap-3">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+                <div className="flex items-center gap-3 text-sm">
+                  <Phone className="h-4 w-4 text-muted-foreground" />
 
-              <div>
-                <p className="text-sm">{pump.address}</p>
+                  {pump.phone}
+                </div>
+              </section>
+            )}
 
-                {city && (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {city.name}
-                  </p>
-                )}
-
-                {pump.postal_code && (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {pump.postal_code}
-                  </p>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Contact */}
-          {pump.phone && (
+            {/* Submission */}
             <section className="rounded-xl border bg-background p-5">
-              <h2 className="mb-4 font-semibold">Contact</h2>
+              <h2 className="mb-4 font-semibold">Submission</h2>
 
-              <div className="flex items-center gap-3 text-sm">
-                <Phone className="h-4 w-4 text-muted-foreground" />
+              <dl className="space-y-3 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Status</dt>
 
-                {pump.phone}
-              </div>
+                  <dd className="font-medium capitalize">{pump.status}</dd>
+                </div>
+
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Submitted</dt>
+
+                  <dd className="font-medium">
+                    {pump.created_at
+                      ? new Date(pump.created_at).toLocaleDateString()
+                      : "—"}
+                  </dd>
+                </div>
+
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Active</dt>
+
+                  <dd className="font-medium">
+                    {pump.is_active ? "Yes" : "No"}
+                  </dd>
+                </div>
+
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Verified at</dt>
+
+                  <dd className="font-medium">
+                    {pump.verified_at
+                      ? new Date(pump.verified_at).toLocaleString()
+                      : "—"}
+                  </dd>
+                </div>
+
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Verified by</dt>
+
+                  <dd className="font-medium">{pump.verified_by ?? "—"}</dd>
+                </div>
+              </dl>
             </section>
-          )}
 
-          {/* Submission */}
-          <section className="rounded-xl border bg-background p-5">
-            <h2 className="mb-4 font-semibold">Submission</h2>
+            {/* Current status */}
+            {!isPending && (
+              <section className="rounded-xl border bg-background p-5">
+                <div className="flex items-center gap-2">
+                  {isVerified ? (
+                    <ShieldCheck className="h-5 w-5 text-green-600" />
+                  ) : isHidden ? (
+                    <XCircle className="h-5 w-5 text-destructive" />
+                  ) : (
+                    <Clock3 className="h-5 w-5 text-yellow-600" />
+                  )}
 
-            <dl className="space-y-3 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Status</dt>
-
-                <dd className="font-medium capitalize">{pump.status}</dd>
-              </div>
-
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Submitted</dt>
-
-                <dd className="font-medium">
-                  {pump.created_at
-                    ? new Date(pump.created_at).toLocaleDateString()
-                    : "—"}
-                </dd>
-              </div>
-
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Active</dt>
-
-                <dd className="font-medium">{pump.is_active ? "Yes" : "No"}</dd>
-              </div>
-            </dl>
-          </section>
-
-          {/* Current status */}
-          {!isPending && (
-            <section className="rounded-xl border bg-background p-5">
-              <div className="flex items-center gap-2">
-                {isVerified ? (
-                  <ShieldCheck className="h-5 w-5 text-green-600" />
-                ) : isHidden ? (
-                  <XCircle className="h-5 w-5 text-destructive" />
-                ) : (
-                  <Clock3 className="h-5 w-5 text-yellow-600" />
-                )}
-
-                <p className="font-medium">
-                  {isVerified
-                    ? "This pump has been verified."
-                    : isHidden
-                      ? "This pump has been rejected."
-                      : `This pump is ${pump.status}.`}
-                </p>
-              </div>
-            </section>
-          )}
-        </div>
+                  <p className="font-medium">
+                    {isVerified
+                      ? "This pump has been verified."
+                      : isHidden
+                        ? "This pump has been rejected."
+                        : `This pump is ${pump.status}.`}
+                  </p>
+                </div>
+              </section>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );
@@ -349,7 +415,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
         {label}
       </p>
 
-      <p className="mt-1 text-sm">{value}</p>
+      <p className="mt-1 break-words text-sm">{value}</p>
     </div>
   );
 }

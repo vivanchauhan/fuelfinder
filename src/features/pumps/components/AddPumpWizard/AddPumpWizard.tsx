@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCreatePump } from "@/features/pumps/hooks";
 
 import { useState } from "react";
@@ -165,7 +166,12 @@ export function AddPumpWizard() {
 
   return (
     <FormProvider {...form}>
-      <WizardLayout title={`Step ${step} · ${ADD_PUMP_STEPS[step - 1]}`}>
+      <WizardLayout
+        title={ADD_PUMP_STEPS[step - 1]}
+        currentStep={step}
+        totalSteps={ADD_PUMP_STEPS.length}
+        steps={ADD_PUMP_STEPS}
+      >
         {renderStep()}
         {isSubmitting && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm">
@@ -211,8 +217,11 @@ export function AddPumpWizard() {
                         className="h-full rounded-full bg-primary transition-all duration-300"
                         style={{
                           width: `${
-                            (uploadProgress / form.getValues("photos").length) *
-                            100
+                            form.getValues("photos").length > 0
+                              ? (uploadProgress /
+                                  form.getValues("photos").length) *
+                                100
+                              : 100
                           }%`,
                         }}
                       />
@@ -248,19 +257,27 @@ export function AddPumpWizard() {
                 have been uploaded.
               </p>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setShowSuccess(false);
-                  setStep(1);
-                  form.reset();
-                  setUploadProgress(0);
-                  setSubmissionStage("creating");
-                }}
-                className="mt-6 w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-              >
-                Done
-              </button>
+              <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                <Link
+                  href="/my-pumps"
+                  className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border px-4 text-sm font-medium hover:bg-muted"
+                >
+                  My submissions
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSuccess(false);
+                    setStep(1);
+                    form.reset();
+                    setUploadProgress(0);
+                    setSubmissionStage("creating");
+                  }}
+                  className="h-10 flex-1 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  Add another
+                </button>
+              </div>
             </div>
           </div>
         )}

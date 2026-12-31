@@ -7,7 +7,7 @@ import { voteKeys } from "./query-keys";
 export function useFuelVotes(pumpId: string) {
   return useQuery({
     queryKey: voteKeys.pump(pumpId),
-    queryFn: () => FuelAvailabilityVotesService.getFuelVotes(pumpId),
+    queryFn: () => FuelAvailabilityVotesService.getVotesByPump(pumpId),
     enabled: Boolean(pumpId),
   });
 }
@@ -28,7 +28,7 @@ export function useUserVote(
   return useQuery({
     queryKey: voteKeys.user(userId, pumpId, fuelTypeId),
     queryFn: () =>
-      FuelAvailabilityVotesService.getUserVote(userId, pumpId, fuelTypeId),
+      FuelAvailabilityVotesService.getUserVoteForFuel(userId, pumpId, fuelTypeId),
     enabled: Boolean(userId && pumpId && fuelTypeId),
   });
 }

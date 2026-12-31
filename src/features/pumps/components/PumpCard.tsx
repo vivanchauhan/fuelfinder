@@ -12,6 +12,8 @@ import {
 
 import { Fuel, MapPin, ShieldCheck, Wrench } from "lucide-react";
 
+import { formatDistanceKm } from "@/lib/utils/distance";
+
 import type { PumpCardData } from "../types/pump-card";
 
 interface PumpCardProps {
@@ -21,7 +23,7 @@ interface PumpCardProps {
 export function PumpCard({ pump }: PumpCardProps) {
   return (
     <Link href={`/pumps/${pump.id}`} className="group block">
-      <Card className="h-full overflow-hidden transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-lg">
+      <Card className="h-full overflow-hidden transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary/40 group-hover:shadow-lg">
         {/* Cover image */}
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
           {pump.coverPhoto ? (
@@ -40,8 +42,15 @@ export function PumpCard({ pump }: PumpCardProps) {
 
           {pump.isVerified && (
             <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-background/95 px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur">
-              <ShieldCheck className="h-3.5 w-3.5 text-green-600" />
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
               Verified
+            </div>
+          )}
+
+          {typeof pump.distanceKm === "number" && (
+            <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-background/95 px-2.5 py-1 text-xs font-semibold text-primary shadow-sm backdrop-blur">
+              <MapPin className="h-3 w-3" />
+              {formatDistanceKm(pump.distanceKm)}
             </div>
           )}
         </div>

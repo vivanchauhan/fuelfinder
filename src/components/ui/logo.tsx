@@ -1,30 +1,29 @@
 import Link from "next/link";
+import { Fuel } from "lucide-react";
 
 interface LogoProps {
   className?: string;
   iconOnly?: boolean;
+  href?: string;
 }
 
-export function Logo({ className = "", iconOnly = false }: LogoProps) {
+export function Logo({
+  className = "",
+  iconOnly = false,
+  href = "/",
+}: LogoProps) {
   return (
     <Link
-      href="/dashboard"
-      className={`inline-flex items-center gap-2.5 active:opacity-90 transition-opacity ${className}`}
+      href={href}
+      className={`inline-flex items-center gap-2 transition-opacity hover:opacity-90 ${className}`}
     >
-      {/* Logomark (Icon) */}
-      <div className="flex h-9 w-9 items-center justify-center ">
-        <img
-          width="40"
-          height="40"
-          src="https://img.icons8.com/office/40/gas-station.png"
-          alt="gas-station"
-        />
-      </div>
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+        <Fuel className="h-4 w-4" />
+      </span>
 
-      {/* Logotype (Text Name) */}
       {!iconOnly && (
-        <span className="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-200">
-          Fuelfinder
+        <span className="text-lg font-bold tracking-tight text-foreground">
+          FuelFinder
         </span>
       )}
     </Link>

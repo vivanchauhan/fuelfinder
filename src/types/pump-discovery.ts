@@ -28,6 +28,10 @@ export interface PumpDiscoveryData {
   name: string;
   address: string;
   coverPhoto?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  mapsUrl?: string | null;
+  distanceKm?: number;
 
   company: PumpDiscoveryCompany;
   city: PumpDiscoveryCity;

@@ -23,6 +23,7 @@ import {
 import { useCountries } from "@/features/countries/hooks";
 import { useStatesByCountry } from "@/features/states/hooks";
 import { formatCityName } from "@/lib/utils/format-city-name";
+import { LocationPinPicker } from "@/components/map/LocationPinPicker";
 
 import type { AddPumpFormValues } from "../validation";
 
@@ -42,6 +43,16 @@ export function LocationStep() {
   const cityName = useWatch({
     control: form.control,
     name: "cityName",
+  });
+
+  const latitude = useWatch({
+    control: form.control,
+    name: "latitude",
+  });
+
+  const longitude = useWatch({
+    control: form.control,
+    name: "longitude",
   });
 
   const { data: countries = [] } = useCountries();
@@ -210,20 +221,17 @@ export function LocationStep() {
         )}
       />
 
-      {/* Map Placeholder */}
+      {/* Map Pin Picker */}
 
-      <div className="rounded-xl border border-dashed p-10">
-        <div className="space-y-2 text-center">
-          <h3 className="font-semibold">📍 Pin Location</h3>
-
-          <p className="text-sm text-muted-foreground">
-            Select the exact location on the map.
-          </p>
-
-          <p className="text-xs text-muted-foreground">
-            Interactive map picker will be added next.
-          </p>
-        </div>
+      <div className="rounded-xl border p-6">
+        <LocationPinPicker
+          latitude={latitude}
+          longitude={longitude}
+          onChange={({ latitude: lat, longitude: lng }) => {
+            form.setValue("latitude", lat, { shouldDirty: true });
+            form.setValue("longitude", lng, { shouldDirty: true });
+          }}
+        />
       </div>
     </div>
   );
