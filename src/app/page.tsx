@@ -14,19 +14,19 @@ export default function HomePage() {
         <section className="border-b bg-muted/20">
           <div className="container mx-auto px-4 py-20 md:py-28">
             <div className="mx-auto max-w-3xl text-center">
-              <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs">
-                <Fuel className="h-3.5 w-3.5 text-primary" />
-                Community-powered fuel station directory
+              <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <Fuel className="h-3.5 w-3.5" />
+                Find Pure · Ethanol-Free (E0) Petrol
               </div>
 
               <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-                Find the right fuel station, faster.
+                Find pure, ethanol-free petrol near you.
               </h1>
 
               <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                Discover verified fuel stations by brand, fuel grade, city, and
-                amenities — and help other drivers by voting on availability and
-                submitting updates.
+                Locate verified stations stocking E0 100-octane petrol (XP100,
+                poWer100, Speed100, Shell V-Power) — plus live availability
+                votes, prices, and amenities.
               </p>
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

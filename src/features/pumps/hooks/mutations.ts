@@ -115,9 +115,8 @@ async function createPumpWithRelations({
     address: values.address.trim(),
     postal_code: values.postalCode?.trim() || null,
 
-    // Map picker is not implemented yet.
-    latitude: null,
-    longitude: null,
+    latitude: values.latitude ?? null,
+    longitude: values.longitude ?? null,
 
     added_by: user.id,
   });
@@ -252,15 +251,23 @@ async function createPumpWithRelations({
   //   ),
   // );
 
-  await PhotosService.createPhotos(
-    photoJobs.map((photo) => ({
-      pump_id: pump.id,
-      storage_path: photo.storagePath,
-      uploaded_by: user.id,
-      approved: false,
-      is_cover: photo.isCover,
-    })),
-  );
+  try {
+    await PhotosService.createPhotos(
+      photoJobs.map((photo) => ({
+        pump_id: pump.id,
+        storage_path: photo.storagePath,
+        uploaded_by: user.id,
+        approved: false,
+        is_cover: photo.isCover,
+      })),
+    );
+  } catch (metadataError) {
+    // Clean up newly uploaded immutable Storage objects so they aren't orphaned.
+    await Promise.allSettled(
+      photoJobs.map((photo) => PhotosService.deleteFile(photo.storagePath)),
+    );
+    throw metadataError;
+  }
 
   // ==================================================
   // DEBUG CHECK

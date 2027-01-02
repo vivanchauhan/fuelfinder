@@ -18,6 +18,7 @@ import {
   formatDistanceKm,
   hasValidCoordinates,
 } from "@/lib/utils/distance";
+import { isEthanolFreePetrol } from "@/lib/utils/fuel-badges";
 import type { PumpDiscoveryData } from "@/types/pump-discovery";
 
 interface PumpMapProps {
@@ -88,26 +89,46 @@ export function PumpMap({
       >
         <NavigationControl position="top-right" />
 
-        {mappablePumps.map((pump) => (
-          <Marker
-            key={pump.id}
-            latitude={pump.latitude}
-            longitude={pump.longitude}
-            anchor="bottom"
-            onClick={(event) => {
-              event.originalEvent.stopPropagation();
-              setSelectedPump(pump);
-            }}
-          >
-            <button
-              type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110"
-              aria-label={`View ${pump.name}`}
+        {mappablePumps.length < pumps.length && (
+          <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-background/90 px-3 py-1 text-xs font-medium text-muted-foreground shadow backdrop-blur">
+            Showing {mappablePumps.length} of {pumps.length} stations with coordinates
+          </div>
+        )}
+
+        {mappablePumps.map((pump) => {
+          const isE0 = pump.fuels.some(isEthanolFreePetrol);
+
+          return (
+            <Marker
+              key={pump.id}
+              latitude={pump.latitude}
+              longitude={pump.longitude}
+              anchor="center"
+              onClick={(event) => {
+                event.originalEvent.stopPropagation();
+                setSelectedPump(pump);
+              }}
             >
-              <Fuel className="h-4 w-4" />
-            </button>
-          </Marker>
-        ))}
+              {isE0 ? (
+                <button
+                  type="button"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-400 bg-[#2a271f] text-xs font-extrabold tracking-tight text-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.8)] transition-transform hover:scale-110"
+                  aria-label={`View E0 pure petrol station ${pump.name}`}
+                >
+                  E0
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110"
+                  aria-label={`View ${pump.name}`}
+                >
+                  <Fuel className="h-4 w-4" />
+                </button>
+              )}
+            </Marker>
+          );
+        })}
 
         {selectedPump &&
           typeof selectedPump.latitude === "number" &&
@@ -120,9 +141,16 @@ export function PumpMap({
               onClose={() => setSelectedPump(null)}
             >
               <div className="min-w-[180px] space-y-1 p-1">
-                <p className="text-sm font-semibold text-foreground">
-                  {selectedPump.name}
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-foreground">
+                    {selectedPump.name}
+                  </p>
+                  {selectedPump.fuels.some(isEthanolFreePetrol) && (
+                    <span className="shrink-0 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-600">
+                      E0
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-muted-foreground">
                   {selectedPump.company.name} • {selectedPump.city.name}
                 </p>

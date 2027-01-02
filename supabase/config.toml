@@ -1,0 +1,6 @@
+# Supabase local / CLI function configuration
+# Required so Supabase Gateway forwards Authorization: Bearer <CLEANUP_CRON_SECRET>
+# instead of rejecting non-JWT cron secrets before the Edge Function runs.
+
+[functions.cleanup-rejected-pumps]
+verify_jwt = false

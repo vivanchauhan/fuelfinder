@@ -10,6 +10,7 @@ import {
   calculateDistanceKm,
   hasValidCoordinates,
 } from "@/lib/utils/distance";
+import { isEthanolFreePetrol } from "@/lib/utils/fuel-badges";
 import {
   EmptyState,
   PumpCard,
@@ -32,6 +33,7 @@ export function PumpList() {
   const [view, setView] = useState<"grid" | "map">("grid");
   const [locating, setLocating] = useState(false);
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+  const [ethanolFreeOnly, setEthanolFreeOnly] = useState(false);
   const [filters, setFilters] = useState<PumpFilterValues>({
     companyId: "",
     cityId: "",
@@ -107,6 +109,10 @@ export function PumpList() {
 
     const matched = pumps
       .filter((pump) => {
+        if (ethanolFreeOnly && !pump.fuels.some(isEthanolFreePetrol)) {
+          return false;
+        }
+
         if (filters.companyId && pump.company.id !== filters.companyId) {
           return false;
         }
@@ -174,7 +180,7 @@ export function PumpList() {
     }
 
     return matched;
-  }, [data, search, filters, userLocation]);
+  }, [data, search, filters, userLocation, ethanolFreeOnly]);
 
   const quickFuelChips = filterOptions.fuels.slice(0, 5);
   const quickServiceChips = filterOptions.services.slice(0, 4);
@@ -234,6 +240,18 @@ export function PumpList() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setEthanolFreeOnly((prev) => !prev)}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-md border px-3 text-sm font-semibold transition-colors ${
+              ethanolFreeOnly
+                ? "border-emerald-500 bg-emerald-600 text-white"
+                : "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400"
+            }`}
+          >
+            E0 · Ethanol-Free
+          </button>
+
           <button
             type="button"
             onClick={handleNearMeToggle}
@@ -354,6 +372,7 @@ export function PumpList() {
               type="button"
               onClick={() => {
                 setSearch("");
+                setEthanolFreeOnly(false);
                 setFilters({
                   companyId: "",
                   cityId: "",

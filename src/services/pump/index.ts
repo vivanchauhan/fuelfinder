@@ -138,7 +138,9 @@ export const PumpService = {
       fuelTypeIds.length > 0
         ? supabase
             .from("fuel_types")
-            .select("id, name, slug, badge_color")
+            .select(
+              "id, name, slug, badge_color, fuel_code, ethanol_percentage, octane_rating",
+            )
             .in("id", fuelTypeIds)
         : Promise.resolve({ data: [], error: null }),
 
@@ -181,6 +183,9 @@ export const PumpService = {
         name: fuel.name,
         slug: fuel.slug,
         badgeColor: fuel.badge_color ?? undefined,
+        fuelCode: fuel.fuel_code,
+        ethanolPercentage: fuel.ethanol_percentage,
+        octaneRating: fuel.octane_rating,
       });
 
       fuelsByPumpId.set(pumpFuel.pump_id, existing);
@@ -428,7 +433,9 @@ export const PumpService = {
       fuelTypeIds.length > 0
         ? supabase
             .from("fuel_types")
-            .select("id, name, slug, badge_color")
+            .select(
+              "id, name, slug, badge_color, fuel_code, ethanol_percentage, octane_rating",
+            )
             .in("id", fuelTypeIds)
         : Promise.resolve({ data: [], error: null }),
 
@@ -497,6 +504,9 @@ export const PumpService = {
         name: fuel.name,
         slug: fuel.slug,
         badgeColor: fuel.badge_color ?? undefined,
+        fuelCode: fuel.fuel_code,
+        ethanolPercentage: fuel.ethanol_percentage,
+        octaneRating: fuel.octane_rating,
       });
     }
 

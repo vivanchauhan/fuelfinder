@@ -8,6 +8,7 @@ import {
 } from "@/services";
 
 import { adminKeys } from "./query-keys";
+import { pumpKeys } from "@/features/pumps/hooks/query-keys";
 
 export function useApprovePump() {
   const queryClient = useQueryClient();
@@ -421,6 +422,74 @@ export function useDismissReport() {
 
       queryClient.invalidateQueries({
         queryKey: adminKeys.reportsList(),
+      });
+    },
+  });
+}
+
+/**
+ * Permanently delete a pump (verified, pending, or rejected).
+ */
+export function useDeletePump() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (pumpId: string) => AdminService.deletePump(pumpId),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: adminKeys.all,
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: pumpKeys.all,
+      });
+    },
+  });
+}
+
+/**
+ * Soft-delete a verified pump (removed immediately, permanently deleted after 14 days).
+ */
+export function useRequestPumpDeletion() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ pumpId, reason }: { pumpId: string; reason: string }) =>
+      AdminService.requestPumpDeletion(pumpId, reason),
+
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: adminKeys.pump(variables.pumpId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: adminKeys.all,
+      });
+      queryClient.invalidateQueries({
+        queryKey: pumpKeys.all,
+      });
+    },
+  });
+}
+
+/**
+ * Restore a soft-deleted verified pump before permanent cleanup.
+ */
+export function useRestoreDeletedPump() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (pumpId: string) => AdminService.restoreDeletedPump(pumpId),
+
+    onSuccess: (_, pumpId) => {
+      queryClient.invalidateQueries({
+        queryKey: adminKeys.pump(pumpId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: adminKeys.all,
+      });
+      queryClient.invalidateQueries({
+        queryKey: pumpKeys.all,
       });
     },
   });

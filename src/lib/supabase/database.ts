@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -24,6 +24,7 @@ export type Database = {
           state_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           country_id: string
           created_at?: string | null
@@ -59,6 +60,37 @@ export type Database = {
           },
         ]
       }
+      cleanup_audit_log: {
+        Row: {
+          added_by: string | null
+          deleted_at: string
+          deletion_type: string
+          enqueued_photo_count: number
+          notification_sent: boolean
+          pump_id: string
+          pump_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          deleted_at?: string
+          deletion_type?: string
+          enqueued_photo_count?: number
+          notification_sent?: boolean
+          pump_id: string
+          pump_name: string
+        }
+        Update: {
+          added_by?: string | null
+          deleted_at?: string
+          deletion_type?: string
+          enqueued_photo_count?: number
+          notification_sent?: boolean
+          pump_id?: string
+          pump_name?: string
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           brand_color: string | null
@@ -75,6 +107,7 @@ export type Database = {
           updated_at: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           brand_color?: string | null
           created_at?: string | null
@@ -124,6 +157,7 @@ export type Database = {
           is_active: boolean | null
           is_featured: boolean | null
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string | null
@@ -170,6 +204,7 @@ export type Database = {
           phone_code: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           currency_code: string
@@ -209,6 +244,7 @@ export type Database = {
           status: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           field_name: string
@@ -267,6 +303,7 @@ export type Database = {
           user_id: string
           vote: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           fuel_type_id: string
@@ -319,6 +356,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -351,6 +389,7 @@ export type Database = {
           state_id: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           country_id: string
@@ -428,6 +467,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           badge_color?: string | null
           created_at?: string | null
@@ -479,6 +519,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string | null
@@ -516,6 +557,7 @@ export type Database = {
           storage_path: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           approved?: boolean | null
           caption?: string | null
@@ -562,6 +604,7 @@ export type Database = {
           pump_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -601,6 +644,7 @@ export type Database = {
           pump_id: string
           service_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           pump_id: string
@@ -630,6 +674,9 @@ export type Database = {
           country_id: string
           cover_photo_url: string | null
           created_at: string
+          deletion_reason: string | null
+          deletion_requested_at: string | null
+          deletion_requested_by: string | null
           description: string | null
           google_place_id: string | null
           id: string
@@ -649,6 +696,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           address: string
@@ -657,6 +705,9 @@ export type Database = {
           country_id: string
           cover_photo_url?: string | null
           created_at?: string
+          deletion_reason?: string | null
+          deletion_requested_at?: string | null
+          deletion_requested_by?: string | null
           description?: string | null
           google_place_id?: string | null
           id?: string
@@ -684,6 +735,9 @@ export type Database = {
           country_id?: string
           cover_photo_url?: string | null
           created_at?: string
+          deletion_reason?: string | null
+          deletion_requested_at?: string | null
+          deletion_requested_by?: string | null
           description?: string | null
           google_place_id?: string | null
           id?: string
@@ -733,6 +787,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "pumps_deletion_requested_by_fkey"
+            columns: ["deletion_requested_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "pumps_state_id_fkey"
             columns: ["state_id"]
             isOneToOne: false
@@ -761,6 +822,7 @@ export type Database = {
           status: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -816,6 +878,7 @@ export type Database = {
           pump_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -857,6 +920,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -891,6 +955,7 @@ export type Database = {
           name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           country_id: string
@@ -919,6 +984,55 @@ export type Database = {
           },
         ]
       }
+      storage_cleanup_queue: {
+        Row: {
+          attempts: number
+          bucket_id: string
+          claim_token: string | null
+          created_at: string
+          deleted_at: string | null
+          id: string
+          last_error: string | null
+          max_attempts: number
+          next_retry_at: string
+          pump_id: string
+          status: string
+          storage_path: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          bucket_id: string
+          claim_token?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          last_error?: string | null
+          max_attempts?: number
+          next_retry_at?: string
+          pump_id: string
+          status?: string
+          storage_path: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          bucket_id?: string
+          claim_token?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          last_error?: string | null
+          max_attempts?: number
+          next_retry_at?: string
+          pump_id?: string
+          status?: string
+          storage_path?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       users: {
         Row: {
           avatar_url: string | null
@@ -938,6 +1052,7 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -1007,6 +1122,7 @@ export type Database = {
           notes: string | null
           pump_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id?: string | null
@@ -1045,7 +1161,52 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      is_admin: { Args: never; Returns: boolean }
+      claim_storage_cleanup_batch: {
+        Args: { p_batch_size?: number }
+        Returns: {
+          attempts: number
+          bucket_id: string
+          claim_token: string
+          id: string
+          max_attempts: number
+          pump_id: string
+          storage_path: string
+        }[]
+      }
+      complete_storage_cleanup_item: {
+        Args: { p_claim_token: string; p_id: string }
+        Returns: boolean
+      }
+      delete_expired_rejected_pump: {
+        Args: {
+          p_bucket_id?: string
+          p_pump_id: string
+          p_retention_days?: number
+        }
+        Returns: Json
+      }
+      fail_storage_cleanup_item: {
+        Args: { p_claim_token: string; p_error: string; p_id: string }
+        Returns: boolean
+      }
+      get_expired_rejected_pumps: {
+        Args: { p_limit?: number; p_retention_days?: number }
+        Returns: {
+          pump_id: string
+          pump_name: string
+        }[]
+      }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_photo_path_referenced: {
+        Args: { p_storage_path: string }
+        Returns: boolean
+      }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      request_pump_deletion: {
+        Args: { p_pump_id: string; p_reason: string }
+        Returns: Json
+      }
+      restore_deleted_pump: { Args: { p_pump_id: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
@@ -1064,12 +1225,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1093,11 +1254,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1118,11 +1279,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1143,11 +1304,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1160,11 +1321,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

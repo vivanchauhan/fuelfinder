@@ -50,7 +50,7 @@ export const PhotosService = {
     onComplete?: () => void,
   ): Promise<string> {
     const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-      upsert: true,
+      upsert: false,
     });
 
     if (error) throw error;

@@ -13,6 +13,7 @@ import {
 import { Fuel, MapPin, ShieldCheck, Wrench } from "lucide-react";
 
 import { formatDistanceKm } from "@/lib/utils/distance";
+import { isEthanolFreePetrol } from "@/lib/utils/fuel-badges";
 
 import type { PumpCardData } from "../types/pump-card";
 
@@ -21,6 +22,8 @@ interface PumpCardProps {
 }
 
 export function PumpCard({ pump }: PumpCardProps) {
+  const hasEthanolFree = pump.fuels.some(isEthanolFreePetrol);
+
   return (
     <Link href={`/pumps/${pump.id}`} className="group block">
       <Card className="h-full overflow-hidden transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary/40 group-hover:shadow-lg">
@@ -37,6 +40,12 @@ export function PumpCard({ pump }: PumpCardProps) {
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <Fuel className="h-10 w-10 text-muted-foreground" />
+            </div>
+          )}
+
+          {hasEthanolFree && (
+            <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+              E0 Pure Petrol
             </div>
           )}
 

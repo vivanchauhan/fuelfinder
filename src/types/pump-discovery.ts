@@ -14,6 +14,9 @@ export interface PumpDiscoveryFuel {
   name: string;
   slug: string;
   badgeColor?: string;
+  fuelCode?: string | null;
+  ethanolPercentage?: number | null;
+  octaneRating?: number | null;
 }
 
 export interface PumpDiscoveryService {

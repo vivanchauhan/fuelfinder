@@ -3,6 +3,10 @@
 import { Droplet, ThumbsDown, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  getEthanolBadgeLabel,
+  isEthanolFreePetrol,
+} from "@/lib/utils/fuel-badges";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useFuelVotes } from "@/features/votes/hooks/queries";
 import { useCompanyFuelPrices } from "@/features/fuel-prices/hooks/queries";
@@ -14,7 +18,10 @@ import {
 interface FuelItem {
   id: string;
   name: string;
+  slug?: string;
   badgeColor?: string;
+  ethanolPercentage?: number | null;
+  octaneRating?: number | null;
 }
 
 interface FuelAvailabilityVotesProps {
@@ -118,6 +125,8 @@ export function FuelAvailabilityVotes({
           ? fuelVotes.find((vote) => vote.user_id === user.id)?.vote
           : undefined;
         const fuelPrice = latestPriceByFuel.get(fuel.id);
+        const ethanolFree = isEthanolFreePetrol(fuel);
+        const ethanolLabel = getEthanolBadgeLabel(fuel);
 
         const statusLabel =
           availabilityPct === null
@@ -159,7 +168,20 @@ export function FuelAvailabilityVotes({
                   <Droplet className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{fuel.name}</p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="truncate font-semibold">{fuel.name}</p>
+                    {ethanolLabel && (
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          ethanolFree
+                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                            : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                        }`}
+                      >
+                        {ethanolLabel}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[11px] text-muted-foreground">
                     {fuelPrice !== undefined
                       ? `₹${fuelPrice.toFixed(2)} / L • `

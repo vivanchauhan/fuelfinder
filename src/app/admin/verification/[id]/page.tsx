@@ -19,6 +19,8 @@ import {
 import {
   AdminPumpEditForm,
   AdminPumpPhotoManager,
+  DeletePumpButton,
+  RestorePumpButton,
   VerificationActions,
 } from "@/features/admin";
 
@@ -374,6 +376,64 @@ export default function AdminPumpReviewPage({
                 </div>
               </section>
             )}
+            {/* Danger zone / Restore soft-deleted pump */}
+            {(() => {
+              const pumpWithDeletion = pump as typeof pump & {
+                deletion_requested_at?: string | null;
+                deletion_reason?: string | null;
+              };
+
+              if (pumpWithDeletion.deletion_requested_at) {
+                return (
+                  <section className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-5">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <h2 className="font-semibold text-amber-600 dark:text-amber-400">
+                          Scheduled for permanent deletion
+                        </h2>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Removed on{" "}
+                          {new Date(
+                            pumpWithDeletion.deletion_requested_at,
+                          ).toLocaleString()}
+                          . Will be permanently deleted after 14 days unless
+                          restored.
+                        </p>
+                        {pumpWithDeletion.deletion_reason && (
+                          <p className="mt-2 text-sm">
+                            <span className="font-medium">Reason: </span>
+                            {pumpWithDeletion.deletion_reason}
+                          </p>
+                        )}
+                      </div>
+
+                      <RestorePumpButton
+                        pumpId={pump.id}
+                        pumpName={pump.name}
+                      />
+                    </div>
+                  </section>
+                );
+              }
+
+              return (
+                <section className="rounded-xl border border-destructive/30 bg-background p-5">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h2 className="font-semibold text-destructive">
+                        Danger zone
+                      </h2>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Remove this pump from public listings immediately and
+                        schedule permanent deletion in 14 days.
+                      </p>
+                    </div>
+
+                    <DeletePumpButton pumpId={pump.id} pumpName={pump.name} />
+                  </div>
+                </section>
+              );
+            })()}
           </div>
         )}
       </div>
